@@ -1,0 +1,45 @@
+[
+  {
+    "id": "052876c1-d3d5-457a-a775-0234f5be52f8",
+    "question": "Why is my light state not updating in Home Assistant?",
+    "logs": "BUILTRACK LIGHT READ API RESPONSE | LIVING EXAMINATION | raw={'entityId':'abc','state':'on'}\nHome Assistant entity state not updated\nMQTT broker connected",
+    "result": {
+      "severity": "MEDIUM",
+      "category": "HOME_ASSISTANT",
+      "summary": "Light state is being read from an external API but not propagating to Home Assistant entity, despite MQTT broker being connected.",
+      "probable_root_cause": "The integration is successfully reading the light state from the external API (BUILTRACK LIGHT READ API), but there is a disconnect between receiving this data and updating the Home Assistant entity state. This suggests either the MQTT message is not being published, the topic mapping is incorrect, or Home Assistant is not subscribed to the correct MQTT topic.",
+      "evidence_from_logs": [
+        "API successfully returns state data: entityId='abc', state='on'",
+        "Explicit message: 'Home Assistant entity state not updated'",
+        "MQTT broker connection is healthy: 'MQTT broker connected'"
+      ],
+      "step_by_step_fix": [
+        "Verify MQTT topic configuration: Check that the integration is publishing to the correct MQTT topic that Home Assistant is listening to (e.g., homeassistant/light/abc/state)",
+        "Check Home Assistant MQTT discovery: Ensure the light entity is properly configured for MQTT discovery or manually configured in configuration.yaml",
+        "Verify MQTT message format: Confirm the state payload being published matches what Home Assistant expects (typically JSON with 'state' field)",
+        "Enable MQTT debug logging in Home Assistant: Add 'logger: default: info logs: homeassistant.components.mqtt: debug' to configuration.yaml",
+        "Monitor MQTT traffic: Use MQTT Explorer or mosquitto_sub to verify messages are being published: 'mosquitto_sub -h localhost -t homeassistant/# -v'",
+        "Check entity_id mapping: Verify that 'abc' correctly maps to the Home Assistant entity (e.g., light.abc or light.living_examination)",
+        "Restart Home Assistant after verifying MQTT configuration to ensure subscriptions are refreshed"
+      ],
+      "prevention_tips": [
+        "Implement MQTT publish confirmation logging to verify messages are actually sent to the broker",
+        "Add state change validation that compares API state with Home Assistant state after update attempts",
+        "Set up monitoring/alerts for state synchronization failures between external API and Home Assistant",
+        "Use Home Assistant's MQTT state topic pattern: 'homeassistant/light/{entity_id}/state'",
+        "Implement retry logic with exponential backoff for failed state updates",
+        "Add comprehensive logging at each step: API read → MQTT publish → HA state verification"
+      ],
+      "extra_logs_needed": [
+        "MQTT publish logs showing the exact topic and payload being sent",
+        "Home Assistant MQTT component debug logs (enable with logger configuration)",
+        "MQTT broker logs showing message receipt and delivery",
+        "Home Assistant entity registry showing the light entity configuration",
+        "Integration configuration showing MQTT topic mappings",
+        "Any error messages from the MQTT publish attempt",
+        "Home Assistant state change events for the light entity (Developer Tools → Events → state_changed)"
+      ]
+    },
+    "createdAt": "2026-06-17T07:54:52.442Z"
+  }
+]
